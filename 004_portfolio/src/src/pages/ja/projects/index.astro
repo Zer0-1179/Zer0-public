@@ -61,14 +61,18 @@ const totalCost = sumMonthlyCost(projects);
           >
 
             <!-- 構成図プレビュー -->
-            <div class="bg-slate-100 border-b border-navy-700/50 overflow-hidden h-52 flex items-center justify-center">
+            <a
+              href={`/ja/projects/${p.slug}/`}
+              class="bg-slate-100 border-b border-navy-700/50 overflow-hidden h-52 flex items-center justify-center"
+              aria-label={`${name} 詳細を見る`}
+            >
               <img
                 src={p.architecture}
                 alt={`${name} アーキテクチャ図`}
                 class="w-full h-full object-contain p-3 group-hover:scale-105 transition-transform duration-300"
                 loading="lazy"
               />
-            </div>
+            </a>
 
             <!-- プロジェクト情報 -->
             <div class="p-5 flex flex-col flex-1">

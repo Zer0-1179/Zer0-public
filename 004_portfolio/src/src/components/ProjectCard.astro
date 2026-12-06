@@ -20,14 +20,18 @@ const desc = lang === 'ja' ? project.descJa : project.descEn;
 >
 
   <!-- 構成図プレビュー -->
-  <div class="bg-slate-100 overflow-hidden h-44 flex items-center justify-center">
+  <a
+    href={`/${lang}/projects/${project.slug}/`}
+    class="bg-slate-100 overflow-hidden h-44 flex items-center justify-center"
+    aria-label={`${name} ${t('project.detail')}`}
+  >
     <img
       src={project.architecture}
       alt={`${name} ${lang === 'ja' ? 'アーキテクチャ図' : 'architecture diagram'}`}
       class="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform duration-300"
       loading="lazy"
     />
-  </div>
+  </a>
 
   <!-- 情報 -->
   <div class="p-5 flex flex-col flex-1">

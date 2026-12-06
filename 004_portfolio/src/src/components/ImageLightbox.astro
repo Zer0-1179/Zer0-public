@@ -32,13 +32,13 @@ const { src, hiresSrc, alt, imgClass = 'w-full h-auto rounded' } = Astro.props;
     var overlay = document.createElement('div');
     overlay.id = 'lightbox-overlay';
     overlay.className =
-      'fixed inset-0 z-[9999] hidden items-center justify-center overflow-hidden bg-black/90 p-4';
+      'fixed inset-0 z-[9999] hidden items-center justify-center overflow-hidden bg-black/90 p-4 touch-none';
     overlay.innerHTML = `
       <button type="button" id="lightbox-close" aria-label="閉じる"
         class="absolute top-4 right-4 flex h-10 w-10 items-center justify-center text-3xl leading-none text-white/80 hover:text-white">
         &times;
       </button>
-      <p class="absolute top-4 left-4 text-xs text-white/60">スクロールで拡大・縮小 / ドラッグで移動・ESCで閉じる</p>
+      <p class="absolute top-4 left-4 right-16 text-xs text-white/60"><span class="hidden sm:inline">スクロールで拡大・縮小 / ドラッグで移動・ESCで閉じる</span><span class="sm:hidden">ピンチ・ダブルタップで拡大 / ドラッグで移動</span></p>
       <img id="lightbox-img" src="" alt="" draggable="false"
         class="max-w-full max-h-full rounded object-contain shadow-2xl select-none touch-none" />
     `;
@@ -107,7 +107,7 @@ const { src, hiresSrc, alt, imgClass = 'w-full h-auto rounded' } = Astro.props;
     });
 
     overlay.addEventListener('click', function (e) {
-      if (e.target === overlay) close();
+      if (e.target === overlay && !gestureMoved) close();
     });
     closeBtn.addEventListener('click', close);
 
@@ -128,31 +128,103 @@ const { src, hiresSrc, alt, imgClass = 'w-full h-auto rounded' } = Astro.props;
       { passive: false }
     );
 
-    img.addEventListener('pointerdown', function (e) {
-      if (scale <= MIN_SCALE) return;
-      dragging = true;
-      startX = e.clientX;
-      startY = e.clientY;
+    // マウスのドラッグ・スマホのピンチとドラッグ・ダブルタップを、overlay上のポインターでまとめて扱う
+    // （2026-12-06、スマホで構成図を拡大できなかったため。以前は拡大がホイールだけだった）
+    var pointers = new Map();
+    var pinchStartDist = 0;
+    var pinchStartScale = 1;
+    var pinchStartMidX = 0;
+    var pinchStartMidY = 0;
+    var gestureMoved = false;
+    var lastTapTime = 0;
+
+    function pointerList() {
+      return Array.from(pointers.values());
+    }
+
+    function beginDrag(p) {
+      startX = p.x;
+      startY = p.y;
       startPanX = panX;
       startPanY = panY;
-      img.setPointerCapture(e.pointerId);
+    }
+
+    function beginPinch() {
+      var ps = pointerList();
+      pinchStartDist = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) || 1;
+      pinchStartScale = scale;
+      pinchStartMidX = (ps[0].x + ps[1].x) / 2;
+      pinchStartMidY = (ps[0].y + ps[1].y) / 2;
+      startPanX = panX;
+      startPanY = panY;
+    }
+
+    overlay.addEventListener('pointerdown', function (e) {
+      if (overlay.classList.contains('hidden')) return;
+      if (e.target === closeBtn || closeBtn.contains(e.target)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 1) {
+        gestureMoved = false;
+        beginDrag({ x: e.clientX, y: e.clientY });
+        dragging = scale > MIN_SCALE;
+      } else if (pointers.size === 2) {
+        gestureMoved = true;
+        dragging = false;
+        beginPinch();
+      }
       applyTransform();
     });
 
-    img.addEventListener('pointermove', function (e) {
+    overlay.addEventListener('pointermove', function (e) {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size >= 2) {
+        var ps = pointerList();
+        var dist = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
+        scale = clamp(pinchStartScale * (dist / pinchStartDist), MIN_SCALE, MAX_SCALE);
+        panX = startPanX + ((ps[0].x + ps[1].x) / 2 - pinchStartMidX);
+        panY = startPanY + ((ps[0].y + ps[1].y) / 2 - pinchStartMidY);
+        if (scale === MIN_SCALE) {
+          panX = 0;
+          panY = 0;
+        }
+        applyTransform();
+        return;
+      }
+      if (Math.abs(e.clientX - startX) > 6 || Math.abs(e.clientY - startY) > 6) gestureMoved = true;
       if (!dragging) return;
       panX = startPanX + (e.clientX - startX);
       panY = startPanY + (e.clientY - startY);
       applyTransform();
     });
 
-    function endDrag() {
-      if (!dragging) return;
-      dragging = false;
+    function endPointer(e) {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.delete(e.pointerId);
+      if (pointers.size === 1) {
+        // ピンチから指が1本残った時は、残った指の位置からドラッグを始め直す（画像が飛ばないように）
+        beginDrag(pointerList()[0]);
+        dragging = scale > MIN_SCALE;
+      } else if (pointers.size === 0) {
+        dragging = false;
+        if (e.type === 'pointerup' && e.pointerType === 'touch' && !gestureMoved) {
+          var now = Date.now();
+          if (now - lastTapTime < 300) {
+            // ダブルタップで2.5倍と元の大きさを切り替える
+            scale = scale > MIN_SCALE ? MIN_SCALE : 2.5;
+            panX = 0;
+            panY = 0;
+            lastTapTime = 0;
+            gestureMoved = true;
+          } else {
+            lastTapTime = now;
+          }
+        }
+      }
       applyTransform();
     }
-    img.addEventListener('pointerup', endDrag);
-    img.addEventListener('pointercancel', endDrag);
+    overlay.addEventListener('pointerup', endPointer);
+    overlay.addEventListener('pointercancel', endPointer);
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !overlay.classList.contains('hidden')) close();
