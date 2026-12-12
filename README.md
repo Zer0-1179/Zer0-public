@@ -5,6 +5,9 @@
 ```text
 ~/Zer0/
 ├── README.md                      # このファイル（公開リポジトリと共用）
+├── CLAUDE.md                      # Claude Code向けの作業ルール（公開リポジトリには含めない）
+├── AGENTS.md                      # Codex向けの作業ルール（公開リポジトリには含めない）
+├── CODEX_HANDOVER.md              # Codexへの引き継ぎ資料の目次。本文はCODEX_HANDOVER/（公開リポジトリには含めない）
 ├── sync_to_public.sh              # プライベート→公開リポジトリ同期スクリプト
 ├── shared-infra/                  # プロジェクト共用のCloudFormationテンプレート
 │   ├── cfn-article-bucket.yaml    # 共用S3 zer0-dev-s3（スタックzer0-article-bucket、002・005の記事保存ほか）
@@ -34,7 +37,7 @@
 | --------------------------- | ----------------------------------------------------------------------------------------------- | ---------- |
 | `000_git-auto-sync`         | プライベート→公開リポジトリのgit自動同期ドキュメント                                            | 運用中     |
 | `001_x-poster_zer0-infra`   | AWSニュースをRSSで取得しBedrockで加工してX投稿（毎週月・木20時 @Zer0_Infra）                    | 稼働中     |
-| `002_Zenn_Auto_Article_Bot` | 毎月第1・第3木曜21時（月2回）にBedrockでAWS初心者向けZenn技術記事（500文字程度）を自動生成・S3保存 | 稼働中     |
+| `002_Zenn_Auto_Article_Bot` | 毎月第1・第3木曜21時（月2回）にAWS公式の新機能発表をもとに、Bedrockで初心者向けZenn記事（4,000文字程度）を自動生成・S3保存 | 稼働中     |
 | `003_x-poster_zer0-0326`    | AI活用術ジャンルのXアカウントへ自動投稿（毎週月・木20時＋日曜10時 @Zer0_0326）                  | 一時停止中 |
 | `004_portfolio`             | Astro SSR ポートフォリオサイト（CloudFront + Lambda + S3）                                      | 稼働中     |
 | `005_Zenn_Mid_Article_Bot`  | 毎月1日・15日21時にAWS中級者向けZenn技術記事（短いハンズオン）を自動生成・S3保存                 | 一時停止中（2027-02再開） |
