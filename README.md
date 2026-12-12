@@ -5,9 +5,6 @@
 ```text
 ~/Zer0/
 ├── README.md                      # このファイル（公開リポジトリと共用）
-├── CLAUDE.md                      # Claude Code向けの作業ルール（公開リポジトリには含めない）
-├── AGENTS.md                      # Codex向けの作業ルール（公開リポジトリには含めない）
-├── CODEX_HANDOVER.md              # Codexへの引き継ぎ資料の目次。本文はCODEX_HANDOVER/（公開リポジトリには含めない）
 ├── sync_to_public.sh              # プライベート→公開リポジトリ同期スクリプト
 ├── shared-infra/                  # プロジェクト共用のCloudFormationテンプレート
 │   ├── cfn-article-bucket.yaml    # 共用S3 zer0-dev-s3（スタックzer0-article-bucket、002・005の記事保存ほか）
@@ -25,6 +22,22 @@
 ├── 008_Nyusatsu_Notify_Bot/       # 入札情報ウォッチ（清掃業向け入札情報通知サブスク、横浜市パイロット）
 └── 009_CloudNote/                 # Notebook/Section/Page階層のノートアプリ（中止、ローカルUI試作のみ）
 ```
+
+## 各プロジェクトの中の構成
+
+フォルダ名はプロジェクトによって少し違うが、役割は共通。
+
+```text
+NNN_プロジェクト名/
+├── lambda/ または src/      # Lambda関数などのコード（フロントエンドがあるものは frontend/・backend/）
+├── infra/                   # CloudFormationテンプレート（cfn-*.yaml。SAMは使わない）
+├── scripts/                 # デプロイ・運用スクリプト（deploy.sh など）
+├── tests/                   # テスト
+├── images/                  # 構成図（NNN_architecture.png・draw.io版・アニメーション版SVG）
+├── docs-public/             # 公開用の README.md・CHANGELOG.md
+└── docs/                    # 非公開の仕様書・調査記録（公開リポジトリには同期しない）
+```
+
 
 ## 運用ルール
 
