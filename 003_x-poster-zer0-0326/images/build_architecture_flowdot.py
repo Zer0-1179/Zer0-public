@@ -12,7 +12,7 @@ draw.ioで 003_architecture_plugin.drawio を編集 → SVGエクスポート
     python3 build_architecture_flowdot.py
 
 このスクリプトは他プロジェクトへそのままコピーして使える自己完結型
-（プロジェクト横断の一括処理は /root/Zer0/build_architecture_flowdot.py --all を使うこと）。
+（プロジェクト横断の一括処理は /root/Zer0/scripts/build_architecture_flowdot.py --all を使うこと）。
 
 【新しいプロジェクトへコピーする場合】
 1. このファイルを {新番号}_プロジェクト名/images/ へコピー
